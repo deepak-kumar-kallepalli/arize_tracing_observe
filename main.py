@@ -1,5 +1,13 @@
+from graph import graph
+
 def main():
-    print("Hello from travel-planner!")
+    result = graph.invoke(
+        {
+            "destination": "Japan"
+        }
+    )
+
+    print(result["itinerary"])
 
 
 if __name__ == "__main__":
