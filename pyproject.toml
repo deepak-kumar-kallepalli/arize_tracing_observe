@@ -5,10 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "arize>=8.37.1",
     "arize-otel>=0.13.0",
     "langchain-core>=1.4.8",
     "langgraph>=1.2.6",
     "opentelemetry-api>=1.43.0",
     "opentelemetry-exporter-otlp>=1.43.0",
     "opentelemetry-sdk>=1.43.0",
+    "python-dotenv>=1.2.2",
 ]

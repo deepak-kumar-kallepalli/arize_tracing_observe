@@ -1,25 +1,30 @@
-from graph import graph
+from datetime import datetime, timezone
 
-import json
+from arizeax import ArizeEvalClient
 
-from tracing.span_types import SpanKind
-from tracing.trace_manager import trace_manager
 
 def main():
-    
-    with trace_manager.span(
-        name="travel_planner",
-        kind=SpanKind.CHAIN,
-    ) as span:
-        state = {"destination": "Japan"}
-        result = graph.invoke(state)
-        span.set_attributes({
-            "input.value": json.dumps(state),
-            "output.value": json.dumps(result)
-        })
+    client = ArizeEvalClient()
 
-        print(result["itinerary"])
 
+    client.create_llm_judge()
+
+    hallucination = client.get_evaluator("Hallucination")
+    user_frustration = client.get_evaluator("User Frustration")
+
+    task = client.create_task(
+        name=f"Daily Evaluation {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+        evaluators=[
+            hallucination,
+            user_frustration,
+        ],
+    )
+
+    client.run_task(
+        task.id,
+        max_spans=1000,
+        override_evaluations=True,
+    )
 
 
 if __name__ == "__main__":
