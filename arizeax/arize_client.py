@@ -40,22 +40,21 @@ class ArizeEvalClient:
     ):
         dotenv_path = find_dotenv(usecwd=True)
         if dotenv_path:
-            load_dotenv(dotenv_path)
+            load_dotenv(dotenv_path, override=True)
 
         self.api_key = api_key or os.getenv("ARIZE_API_KEY")
         self.space = space or os.getenv("SPACE_ID")
-        self.project_name = os.getenv("PROJECT_NAME")
-        self.project_id = os.getenv("PROJECT_ID")
-        self.project = project or self.project_id or self.project_name
+        self.project = project or os.getenv("PROJECT_NAME")
         self.ai_integration_id = (
             ai_integration_id or os.getenv("AI_INTEGRATION_ID")
         )
 
         self._require_config("ARIZE_API_KEY", self.api_key)
         self._require_config("SPACE_ID", self.space)
-        self._require_config("PROJECT_ID or PROJECT_NAME", self.project)
+        self._require_config("PROJECT_NAME", self.project)
 
         self._client = ArizeClient(api_key=self.api_key)
+        
 
     @staticmethod
     def _require_config(name, value):
@@ -73,22 +72,22 @@ class ArizeEvalClient:
 
         print(len(resp.spans))
         for span in resp.spans:
-            print(span.name, span.start_time)
+            print(span.name, span.start_time, span.evaluations)
 
     def time_filter_spans(
         self,
-        start_time=get_today() - timedelta(days=30),
+        start_time=get_today() - timedelta(days=2),
         end_time=get_today(),
     ):
         df = self._client.spans.export_to_df(
             space_id=self.space,
-            project_name=self.project_name or self.project,
+            project_name=self.project,
             start_time=start_time,
             end_time=end_time,
         )
 
-        print(df.head())
-        print(df.columns)
+        # print(df.head())
+        # print(df.columns)
         return df
 
     def create_llm_judge(
@@ -106,7 +105,6 @@ class ArizeEvalClient:
         invocation_parameters: dict | None = None,
     ):
         self._require_config("AI_INTEGRATION_ID", self.ai_integration_id)
-
         return self._client.evaluators.create_template_evaluator(
             space=self.space,
             name=name,
@@ -263,6 +261,7 @@ evaluators names: {[evaluator.name for evaluator in evaluators]}
         invocation_parameters: dict | None,
     ) -> TemplateConfig:
         return TemplateConfig(
+            # data_granularity=,
             name=template_name,
             template=template,
             include_explanations=include_explanations,
